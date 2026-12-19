@@ -1,0 +1,32 @@
+# Build artifacts & large binaries
+*.apk
+*.aab
+*.ap_
+*.dex
+
+# Release signing secrets (keep private!)
+*.jks
+*.keystore
+key.properties
+flutter_app/android/key.properties
+flutter_app/android/app/upload-keystore.jks
+
+# Android / Gradle caches & build outputs
+.gradle/
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+flutter_app/android/.gradle/
+flutter_app/android/local.properties
+flutter_app/android/app/build/
+flutter_app/build/
+flutter_app/.dart_tool/
+flutter_app/.flutter-plugins-dependencies
+
+# OS / IDE clutter
+.DS_Store
+Thumbs.db
+*.iml
+.idea/
+.vscode/

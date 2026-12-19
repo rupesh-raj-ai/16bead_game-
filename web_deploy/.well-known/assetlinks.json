@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.hexapawnclash.app",
+      "sha256_cert_fingerprints": [
+        "91:D9:D9:94:E3:9B:04:0A:A4:CC:50:E4:80:6D:E3:11:A4:CD:0F:0E:8D:17:84:01:D2:8E:B8:14:E6:AF:8D:97"
+      ]
+    }
+  }
+]

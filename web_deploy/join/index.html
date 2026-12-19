@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Join Hexapawn Clash Match</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100dvh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: radial-gradient(circle at top, #3b2011 0%, #1c110a 70%);
+      color: #f8ebd2;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    .card {
+      width: min(400px, 100%);
+      background: linear-gradient(180deg, #331c0f 0%, #231208 100%);
+      border: 2px solid #dba958;
+      border-radius: 16px;
+      padding: 24px 20px;
+      text-align: center;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.65);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    h1 { font-size: 24px; color: #f8e6be; }
+    p { font-size: 14px; color: #d9be94; line-height: 1.45; }
+    .code-box {
+      background: #160a04;
+      border: 2px dashed #dba958;
+      border-radius: 12px;
+      padding: 12px;
+      font-size: 26px;
+      letter-spacing: 0.2em;
+      color: #ffe3a3;
+      font-weight: 700;
+    }
+    .btn {
+      display: block;
+      width: 100%;
+      padding: 13px 16px;
+      border-radius: 10px;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 15px;
+      cursor: pointer;
+      border: 1.5px solid #dba958;
+    }
+    .btn-primary {
+      background: linear-gradient(180deg, #e5b75f 0%, #c88e33 100%);
+      color: #211005;
+      border-color: #ffe1a1;
+    }
+    .btn-secondary {
+      background: #3d2213;
+      color: #f8e6be;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Hexapawn Clash</h1>
+    <p id="subtitle">You were invited to an online match!</p>
+    <div class="code-box" id="room-code">------</div>
+    <a class="btn btn-primary" id="open-app-btn" href="#">Open in Hexapawn Clash App</a>
+    <a class="btn btn-secondary" id="play-web-btn" href="#">Play in Browser</a>
+    <p>If the app doesn't open automatically, tap <strong>Open in Hexapawn Clash App</strong> or copy the room code above and enter it in Online Match.</p>
+  </div>
+  <script>
+    (function () {
+      var params = new URLSearchParams(window.location.search);
+      var raw = params.get('code') || params.get('room') || '';
+      var code = raw.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8);
+      var codeEl = document.getElementById('room-code');
+      var openBtn = document.getElementById('open-app-btn');
+      var webBtn = document.getElementById('play-web-btn');
+
+      if (code.length >= 4) {
+        codeEl.textContent = code.split('').join(' ');
+        var intentUrl = 'intent://join?code=' + encodeURIComponent(code) +
+          '#Intent;scheme=hexapawn;package=com.hexapawnclash.app;end';
+        openBtn.href = intentUrl;
+        webBtn.href = '../?code=' + encodeURIComponent(code);
+        if (/Android/i.test(navigator.userAgent)) {
+          window.location.replace(intentUrl);
+        }
+      } else {
+        document.getElementById('subtitle').textContent = 'No room code found in this invite link.';
+        openBtn.href = 'intent://join#Intent;scheme=hexapawn;package=com.hexapawnclash.app;end';
+        webBtn.href = '../';
+      }
+    })();
+  </script>
+</body>
+</html>
