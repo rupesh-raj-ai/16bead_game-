@@ -619,6 +619,8 @@
         .then(function (r) { return r.json(); })
         .then(function (d) { if (d && d.version) ver.textContent = 'v' + d.version; })
         .catch(function () {});
+
+      // The app-download button must never sit over the lobby or a dialog.
       function syncApkButton() {
         var g = window.game;
         var st = g && g.state ? g.state : null;
@@ -628,7 +630,50 @@
       window.addEventListener('hexapawn:ui', syncApkButton);
       window.addEventListener('resize', syncApkButton);
       window.addEventListener('orientationchange', syncApkButton);
+      // Every game state change here comes from a tap, so re-check after each one instead of polling.
+      document.addEventListener('pointerup', function () { setTimeout(syncApkButton, 0); }, true);
+      document.addEventListener('keydown', syncApkButton, true);
       syncApkButton();
+
+      function copyText(text) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).catch(function () { legacyCopy(text); });
+          return;
+        }
+        legacyCopy(text);
+      }
+      function legacyCopy(text) {
+        try {
+          var ta = document.createElement('textarea');
+          ta.value = text;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.focus();
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+        } catch (e) {}
+      }
+
+      // "Send Invite (Share)" must never be a dead tap: without Web Share or the Android
+      // bridge, copy the invite link and show the same feedback Copy Link gives.
+      document.addEventListener('click', function (ev) {
+        var btn = ev.target && ev.target.closest ? ev.target.closest('#lobby-btn-share-invite') : null;
+        if (!btn) return;
+        var nativeShare = (window.AndroidBridge && window.AndroidBridge.shareInvite) || typeof navigator.share === 'function';
+        if (nativeShare) return;
+        var linkEl = document.querySelector('.lobby-link-text');
+        var text = linkEl ? linkEl.textContent.trim() : '';
+        if (!text) return;
+        copyText(text);
+        if (btn.textContent.indexOf('Copied') === -1) {
+          btn.textContent = 'Invite Copied!';
+          setTimeout(function () {
+            if (btn.isConnected) btn.textContent = 'Send Invite (Share)';
+          }, 1800);
+        }
+      }, true);
     })();
   </script>
   <script src="dist/bundle.js"></script>
