@@ -1,0 +1,16 @@
+{
+  "name": "hexapawn-relay",
+  "version": "1.0.0",
+  "private": true,
+  "description": "WebSocket MQTT relay for Hexapawn Clash online play",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "ws": "^8.18.0"
+  }
+}
