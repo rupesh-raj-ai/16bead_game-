@@ -2134,6 +2134,8 @@
       __publicField(this, "copiedKind", null);
       __publicField(this, "pendingAutoCopy", null);
       __publicField(this, "openedAt", 0);
+      __publicField(this, "slowRelay", false);
+      __publicField(this, "slowRelayTimer", null);
       this.handlers = handlers;
       this.root = this.ensureRoot();
     }
@@ -2170,14 +2172,40 @@
       this.groupTables = groupTables;
       this.activeTab = tab;
       this.copiedKind = null;
+      this.slowRelay = false;
+      this.clearSlowRelayTimer();
       this.render();
     }
+    clearSlowRelayTimer() {
+      if (this.slowRelayTimer !== null) {
+        window.clearTimeout(this.slowRelayTimer);
+        this.slowRelayTimer = null;
+      }
+    }
     setRelayState(relayState) {
-      if (this.relayState === relayState) return;
+      const previous = this.relayState;
       this.relayState = relayState;
-      if (this.visible && (this.status === "waiting_room" || this.status === "joining")) {
+      if (relayState === "connected") {
+        this.clearSlowRelayTimer();
+        if (this.slowRelay) {
+          this.slowRelay = false;
+          if (this.visible) this.render();
+        }
+      } else if (relayState === "connecting" && !this.slowRelay && this.slowRelayTimer === null) {
+        this.slowRelayTimer = window.setTimeout(() => {
+          this.slowRelayTimer = null;
+          if (this.relayState !== "connected") {
+            this.slowRelay = true;
+            if (this.visible) this.render();
+          }
+        }, 4e3);
+      }
+      if (previous !== relayState && this.visible && (this.status === "waiting_room" || this.status === "joining")) {
         this.render();
       }
+    }
+    relayConnectingLabel() {
+      return this.slowRelay ? "Waking the game server \xB7 first match after a quiet spell can take up to a minute" : "Connecting Online Relay\u2026";
     }
     update(status, roomCode, message = "", turnsEnabled, tableNumber) {
       this.status = status;
@@ -2312,7 +2340,7 @@
         const inviteLink = buildInviteLink(this.roomCode);
         const heading = this.tableNumber !== null ? `Table ${this.tableNumber} Open` : "Room Created";
         const subtitle = this.tableNumber !== null ? "Visible in Group Tables \xB7 or share code / link" : "Send this code or invite link to Player 2";
-        const relayPillHtml = this.relayState === "connected" ? `<div class="lobby-status-pill"><span class="lobby-relay-dot"></span><span>Online Relay Connected</span></div>` : `<div class="lobby-status-pill"><span class="lobby-pulse-dot"></span><span>Connecting Online Relay\u2026</span></div>`;
+        const relayPillHtml = this.relayState === "connected" ? `<div class="lobby-status-pill"><span class="lobby-relay-dot"></span><span>Online Relay Connected</span></div>` : `<div class="lobby-status-pill"><span class="lobby-pulse-dot"></span><span>${this.escapeHtml(this.relayConnectingLabel())}</span></div>`;
         root.innerHTML = `
         <div class="lobby-card" role="dialog" aria-label="${this.escapeHtml(heading)}">
           <div class="lobby-header">
@@ -2411,7 +2439,7 @@
         return;
       }
       if (this.status === "joining") {
-        const relayNote = this.relayState === "connected" ? "Connected to online relay \xB7 Waiting for host\u2026" : "Connecting to online relay\u2026";
+        const relayNote = this.relayState === "connected" ? "Connected to online relay \xB7 Waiting for host\u2026" : this.relayConnectingLabel();
         root.innerHTML = `
         <div class="lobby-card" role="dialog" aria-label="Joining Room">
           <div class="lobby-header">
