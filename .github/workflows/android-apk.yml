@@ -67,7 +67,7 @@ jobs:
           PY
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add download/app-arm64.apk download/version.json
+          git add -f download/app-arm64.apk download/version.json
           git commit -m "Publish arm64 APK ${GITHUB_RUN_NUMBER}" || echo "nothing to commit"
           git push
 
