@@ -33,6 +33,8 @@ export class OnlineLobbyUI {
   private copiedKind: 'code' | 'link' | 'invite' | null = null;
   private pendingAutoCopy: 'code' | 'link' | null = null;
   private openedAt = 0;
+  private slowRelay = false;
+  private slowRelayTimer: number | null = null;
 
   constructor(handlers: OnlineLobbyHandlers) {
     this.handlers = handlers;
@@ -84,15 +86,47 @@ export class OnlineLobbyUI {
     this.groupTables = groupTables;
     this.activeTab = tab;
     this.copiedKind = null;
+    this.slowRelay = false;
+    this.clearSlowRelayTimer();
     this.render();
   }
 
+  private clearSlowRelayTimer(): void {
+    if (this.slowRelayTimer !== null) {
+      window.clearTimeout(this.slowRelayTimer);
+      this.slowRelayTimer = null;
+    }
+  }
+
   public setRelayState(relayState: RelayState): void {
-    if (this.relayState === relayState) return;
+    const previous = this.relayState;
     this.relayState = relayState;
-    if (this.visible && (this.status === 'waiting_room' || this.status === 'joining')) {
+    if (relayState === 'connected') {
+      this.clearSlowRelayTimer();
+      if (this.slowRelay) {
+        this.slowRelay = false;
+        if (this.visible) this.render();
+      }
+    } else if (relayState === 'connecting' && !this.slowRelay && this.slowRelayTimer === null) {
+      // The free server sleeps when nobody plays; the first match after a quiet
+      // spell can take up to a minute to wake it, so say so instead of spinning.
+      this.slowRelayTimer = window.setTimeout(() => {
+        this.slowRelayTimer = null;
+        if (this.relayState !== 'connected') {
+          this.slowRelay = true;
+          if (this.visible) this.render();
+        }
+      }, 4000);
+    }
+    if (previous !== relayState && this.visible && (this.status === 'waiting_room' || this.status === 'joining')) {
       this.render();
     }
+  }
+
+  private relayConnectingLabel(): string {
+    return this.slowRelay
+      ? 'Waking the game server · first match after a quiet spell can take up to a minute'
+      : 'Connecting Online Relay…';
   }
 
   public update(
@@ -265,7 +299,7 @@ export class OnlineLobbyUI {
       const relayPillHtml =
         this.relayState === 'connected'
           ? `<div class="lobby-status-pill"><span class="lobby-relay-dot"></span><span>Online Relay Connected</span></div>`
-          : `<div class="lobby-status-pill"><span class="lobby-pulse-dot"></span><span>Connecting Online Relay…</span></div>`;
+          : `<div class="lobby-status-pill"><span class="lobby-pulse-dot"></span><span>${this.escapeHtml(this.relayConnectingLabel())}</span></div>`;
 
       root.innerHTML = `
         <div class="lobby-card" role="dialog" aria-label="${this.escapeHtml(heading)}">
@@ -378,7 +412,7 @@ export class OnlineLobbyUI {
       const relayNote =
         this.relayState === 'connected'
           ? 'Connected to online relay · Waiting for host…'
-          : 'Connecting to online relay…';
+          : this.relayConnectingLabel();
       root.innerHTML = `
         <div class="lobby-card" role="dialog" aria-label="Joining Room">
           <div class="lobby-header">
