@@ -631,8 +631,19 @@
       window.addEventListener('resize', syncApkButton);
       window.addEventListener('orientationchange', syncApkButton);
       // Every game state change here comes from a tap, so re-check after each one instead of polling.
-      document.addEventListener('pointerup', function () { setTimeout(syncApkButton, 0); }, true);
-      document.addEventListener('keydown', syncApkButton, true);
+      function scheduleSync() {
+        setTimeout(syncApkButton, 0);
+        setTimeout(syncApkButton, 120);
+        setTimeout(syncApkButton, 320);
+      }
+      document.addEventListener('pointerup', scheduleSync, true);
+      document.addEventListener('click', scheduleSync, true);
+      document.addEventListener('keydown', scheduleSync, true);
+      // The lobby is a DOM overlay: watch its class so the button hides the moment it opens.
+      var lobbyRoot = document.getElementById('online-lobby-root');
+      if (lobbyRoot && window.MutationObserver) {
+        new MutationObserver(syncApkButton).observe(lobbyRoot, { attributes: true, attributeFilter: ['class'] });
+      }
       syncApkButton();
 
       function copyText(text) {
