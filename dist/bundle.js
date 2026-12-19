@@ -612,8 +612,7 @@
 
   // src/mqttRelay.ts
   var DEFAULT_BROKERS = [
-    "wss://broker.emqx.io:8084/mqtt",
-    "wss://broker.hivemq.com:8884/mqtt"
+    "wss://hexapawn-relay.onrender.com/mqtt"
   ];
   var encoder = new TextEncoder();
   var decoder = new TextDecoder();
@@ -801,7 +800,7 @@
           }
           this.scheduleSlotReconnect(slot);
         }
-      }, 12e3);
+      }, 15e3);
       ws.onopen = () => {
         if (slot.ws !== ws || this.destroyed) return;
         this.sendConnect(slot);
@@ -831,7 +830,7 @@
       slot.state = "disconnected";
       this.updateAggregateState();
       slot.reconnectAttempts++;
-      const delay = Math.min(1e4, 900 * Math.pow(1.4, Math.min(slot.reconnectAttempts, 6)));
+      const delay = Math.min(5e3, 800 * Math.pow(1.3, Math.min(slot.reconnectAttempts, 6)));
       slot.reconnectTimerId = window.setTimeout(() => {
         slot.reconnectTimerId = null;
         if (!this.destroyed && (this.wantedTopics.size > 0 || this.pendingPublish.length > 0)) {
@@ -1131,7 +1130,7 @@
     }
     refreshGroupLobby() {
       this.pruneStaleTables();
-      this.relay?.subscribe(TOPIC_LOBBY);
+      this.ensureRelay().subscribe(TOPIC_LOBBY);
       this.post({ type: "group_lobby_query", from: this.peerId });
       this.emitGroupTables();
     }
@@ -1160,7 +1159,7 @@
       };
       this.localHostedTable = table;
       this.subscribeRoomTopic(code);
-      this.relay?.subscribe(TOPIC_LOBBY);
+      this.ensureRelay().subscribe(TOPIC_LOBBY);
       this.setStatus("waiting_room", `Table ${tableNumber} open. Waiting for Player 2\u2026`);
       this.startHostAnnounce();
       this.broadcastLocalTable();
@@ -1230,7 +1229,7 @@
       this.leaveSession(false);
       this.isBotFallback = false;
       this.hostTurnsEnabled = turnsEnabled;
-      this.relay?.subscribe(TOPIC_LOBBY);
+      this.ensureRelay().subscribe(TOPIC_LOBBY);
       this.setStatus("searching", "Auto-pairing into a 2-player table\u2026");
       const sendSeek = () => {
         if (this.status !== "searching") return;
@@ -1333,7 +1332,7 @@
       this.isBotFallback = false;
       this.hostTurnsEnabled = turnsEnabled;
       this.activeTableNumber = null;
-      this.relay?.subscribe(TOPIC_LOBBY);
+      this.ensureRelay().subscribe(TOPIC_LOBBY);
       this.setStatus("searching", "Searching for an opponent\u2026");
       const sendSeek = () => {
         if (this.status !== "searching") return;
@@ -1480,9 +1479,24 @@
         this.channel.close();
         this.channel = null;
       }
-      if (this.relay) {
-        this.relay.destroy();
-        this.relay = null;
+      this.shutdownRelay();
+    }
+    /**
+     * Leaves the current session and closes the online connection, so that
+     * local / AI play never keeps a socket (or a server) busy.
+     */
+    exitOnlineMode() {
+      this.leaveSession(true);
+      this.shutdownRelay();
+    }
+    shutdownRelay() {
+      if (!this.relay) return;
+      this.relay.destroy();
+      this.relay = null;
+      this.activeRoomTopic = null;
+      if (this.relayState !== "disconnected") {
+        this.relayState = "disconnected";
+        this.callbacks.onRelayStateChange?.("disconnected");
       }
     }
     // ---------------------------------------------------------------------------
@@ -1582,7 +1596,7 @@
         this.relay?.unsubscribe(this.activeRoomTopic);
       }
       this.activeRoomTopic = topic;
-      this.relay?.subscribe(topic);
+      this.ensureRelay().subscribe(topic);
     }
     unsubscribeRoomTopic() {
       if (this.activeRoomTopic) {
@@ -1590,7 +1604,13 @@
         this.activeRoomTopic = null;
       }
     }
-    initTransports() {
+    /**
+     * Creates the relay client on first use. Online play is the only mode that
+     * talks to a server, so the socket is opened when the player enters online
+     * play and torn down again by exitOnlineMode().
+     */
+    ensureRelay() {
+      if (this.relay) return this.relay;
       this.relay = new MqttRelayClient({
         clientId: `hxc_${this.peerId.slice(2, 16)}`,
         onStateChange: (state) => {
@@ -1626,6 +1646,9 @@
           }
         }
       });
+      return this.relay;
+    }
+    initTransports() {
       if (typeof BroadcastChannel !== "undefined") {
         try {
           this.channel = new BroadcastChannel(CHANNEL_NAME);
@@ -3276,7 +3299,7 @@ ${link}`;
     }
     closeOnlineLobby() {
       this.playSfx("sfx_ui");
-      this.onlineManager.leaveSession(true);
+      this.onlineManager.exitOnlineMode();
       this.onlineLobbyUI.hide();
       this.refreshOverlays();
     }
@@ -3573,9 +3596,7 @@ ${link}`;
       this.rematchLocalRequested = false;
       this.rematchRemoteRequested = false;
       this.onlineLobbyUI.hide();
-      if (this.onlineManager.status !== "idle") {
-        this.onlineManager.leaveSession(true);
-      }
+      this.onlineManager.exitOnlineMode();
       this.screen = "title";
       this.isAnimating = false;
       this.tweens.killAll();
