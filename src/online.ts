@@ -267,7 +267,7 @@ export class OnlineManager {
 
   public refreshGroupLobby(): void {
     this.pruneStaleTables();
-    this.relay?.subscribe(TOPIC_LOBBY);
+    this.ensureRelay().subscribe(TOPIC_LOBBY);
     this.post({ type: 'group_lobby_query', from: this.peerId });
     this.emitGroupTables();
   }
@@ -298,7 +298,7 @@ export class OnlineManager {
     };
     this.localHostedTable = table;
     this.subscribeRoomTopic(code);
-    this.relay?.subscribe(TOPIC_LOBBY);
+    this.ensureRelay().subscribe(TOPIC_LOBBY);
     this.setStatus('waiting_room', `Table ${tableNumber} open. Waiting for Player 2…`);
     this.startHostAnnounce();
     this.broadcastLocalTable();
@@ -380,7 +380,7 @@ export class OnlineManager {
     this.leaveSession(false);
     this.isBotFallback = false;
     this.hostTurnsEnabled = turnsEnabled;
-    this.relay?.subscribe(TOPIC_LOBBY);
+    this.ensureRelay().subscribe(TOPIC_LOBBY);
     this.setStatus('searching', 'Auto-pairing into a 2-player table…');
 
     const sendSeek = () => {
@@ -495,7 +495,7 @@ export class OnlineManager {
     this.isBotFallback = false;
     this.hostTurnsEnabled = turnsEnabled;
     this.activeTableNumber = null;
-    this.relay?.subscribe(TOPIC_LOBBY);
+    this.ensureRelay().subscribe(TOPIC_LOBBY);
     this.setStatus('searching', 'Searching for an opponent…');
 
     const sendSeek = () => {
@@ -656,9 +656,26 @@ export class OnlineManager {
       this.channel.close();
       this.channel = null;
     }
-    if (this.relay) {
-      this.relay.destroy();
-      this.relay = null;
+    this.shutdownRelay();
+  }
+
+  /**
+   * Leaves the current session and closes the online connection, so that
+   * local / AI play never keeps a socket (or a server) busy.
+   */
+  public exitOnlineMode(): void {
+    this.leaveSession(true);
+    this.shutdownRelay();
+  }
+
+  private shutdownRelay(): void {
+    if (!this.relay) return;
+    this.relay.destroy();
+    this.relay = null;
+    this.activeRoomTopic = null;
+    if (this.relayState !== 'disconnected') {
+      this.relayState = 'disconnected';
+      this.callbacks.onRelayStateChange?.('disconnected');
     }
   }
 
@@ -766,7 +783,7 @@ export class OnlineManager {
       this.relay?.unsubscribe(this.activeRoomTopic);
     }
     this.activeRoomTopic = topic;
-    this.relay?.subscribe(topic);
+    this.ensureRelay().subscribe(topic);
   }
 
   private unsubscribeRoomTopic(): void {
@@ -776,7 +793,13 @@ export class OnlineManager {
     }
   }
 
-  private initTransports(): void {
+  /**
+   * Creates the relay client on first use. Online play is the only mode that
+   * talks to a server, so the socket is opened when the player enters online
+   * play and torn down again by exitOnlineMode().
+   */
+  private ensureRelay(): MqttRelayClient {
+    if (this.relay) return this.relay;
     this.relay = new MqttRelayClient({
       clientId: `hxc_${this.peerId.slice(2, 16)}`,
       onStateChange: (state) => {
@@ -814,6 +837,10 @@ export class OnlineManager {
       },
     });
 
+    return this.relay;
+  }
+
+  private initTransports(): void {
     if (typeof BroadcastChannel !== 'undefined') {
       try {
         this.channel = new BroadcastChannel(CHANNEL_NAME);

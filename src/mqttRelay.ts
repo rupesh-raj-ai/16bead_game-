@@ -2,10 +2,8 @@
  * Lightweight zero-dependency MQTT 3.1.1 over WebSocket (WSS) client
  * for real cross-device multiplayer room signaling & move synchronization.
  *
- * Connects to multiple public WSS brokers in parallel so:
- * - Connection succeeds as fast as the fastest reachable broker
- * - Two players never get stranded on different fallback brokers
- * - OnlineManager deduplicates envelopes via msgId
+ * Connects to the game's own relay server (see server/index.js) so online
+ * play never depends on public brokers.
  */
 
 export type RelayState = 'disconnected' | 'connecting' | 'connected';
@@ -18,8 +16,7 @@ export interface MqttRelayOptions {
 }
 
 const DEFAULT_BROKERS = [
-  'wss://broker.emqx.io:8084/mqtt',
-  'wss://broker.hivemq.com:8884/mqtt',
+  'wss://hexapawn-relay.onrender.com/mqtt',
 ];
 
 const encoder = new TextEncoder();
@@ -241,7 +238,7 @@ export class MqttRelayClient {
         }
         this.scheduleSlotReconnect(slot);
       }
-    }, 12000);
+    }, 15000);
 
     ws.onopen = () => {
       if (slot.ws !== ws || this.destroyed) return;
@@ -277,7 +274,7 @@ export class MqttRelayClient {
     slot.state = 'disconnected';
     this.updateAggregateState();
     slot.reconnectAttempts++;
-    const delay = Math.min(10000, 900 * Math.pow(1.4, Math.min(slot.reconnectAttempts, 6)));
+    const delay = Math.min(5000, 800 * Math.pow(1.3, Math.min(slot.reconnectAttempts, 6)));
     slot.reconnectTimerId = window.setTimeout(() => {
       slot.reconnectTimerId = null;
       if (!this.destroyed && (this.wantedTopics.size > 0 || this.pendingPublish.length > 0)) {
