@@ -611,7 +611,7 @@ export class GameScene extends Phaser.Scene {
 
   public closeOnlineLobby(): void {
     this.playSfx('sfx_ui');
-    this.onlineManager.leaveSession(true);
+    this.onlineManager.exitOnlineMode();
     this.onlineLobbyUI.hide();
     this.refreshOverlays();
   }
@@ -931,9 +931,7 @@ export class GameScene extends Phaser.Scene {
     this.rematchLocalRequested = false;
     this.rematchRemoteRequested = false;
     this.onlineLobbyUI.hide();
-    if (this.onlineManager.status !== 'idle') {
-      this.onlineManager.leaveSession(true);
-    }
+    this.onlineManager.exitOnlineMode();
     this.screen = 'title';
     this.isAnimating = false;
     this.tweens.killAll();
