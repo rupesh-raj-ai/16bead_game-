@@ -553,6 +553,29 @@
       color: #c7ab7e;
       font-size: 13px;
     }
+
+    #apk-download {
+      position: fixed;
+      left: 50%;
+      bottom: 18px;
+      transform: translateX(-50%);
+      z-index: 60;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      padding: 10px 22px;
+      border-radius: 12px;
+      border: 1px solid rgba(214, 170, 104, 0.75);
+      background: rgba(38, 21, 11, 0.92);
+      color: #f4dfb6;
+      text-decoration: none;
+      font-family: "Varela Round", system-ui, sans-serif;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+    }
+    #apk-download:hover { background: rgba(56, 32, 16, 0.96); }
+    #apk-download .apk-label { font-size: 15px; letter-spacing: 0.4px; }
+    #apk-download .apk-meta { font-size: 11px; color: #b89b6e; }
   </style>
   <script src="https://cdn.jsdelivr.net/npm/phaser@4.2.1/dist/phaser.min.js" crossorigin="anonymous"></script>
 </head>
@@ -560,6 +583,25 @@
   <div id="game-root">
     <div id="online-lobby-root" aria-hidden="true"></div>
   </div>
+  <a id="apk-download" href="download/app-arm64.apk" download>
+    <span class="apk-label">Get the Android app</span>
+    <span class="apk-meta">APK &middot; <span id="apk-version">&nbsp;</span></span>
+  </a>
+  <script>
+    (function () {
+      var link = document.getElementById('apk-download');
+      var ver = document.getElementById('apk-version');
+      fetch('download/version.json', { cache: 'no-store' })
+        .then(function (r) { return r.json(); })
+        .then(function (d) { if (d && d.version) ver.textContent = 'v' + d.version; })
+        .catch(function () {});
+      setInterval(function () {
+        var g = window.game;
+        var onTitle = !g || g.state.screen === 'title';
+        link.style.display = onTitle ? 'flex' : 'none';
+      }, 600);
+    })();
+  </script>
   <script src="dist/bundle.js"></script>
 </body>
 </html>
