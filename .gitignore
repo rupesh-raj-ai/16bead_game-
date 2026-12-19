@@ -30,3 +30,6 @@ Thumbs.db
 *.iml
 .idea/
 .vscode/
+
+# The arm64 APK published on the game site is intentional
+!download/app-arm64.apk
