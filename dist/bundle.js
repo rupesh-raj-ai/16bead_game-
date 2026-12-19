@@ -2980,8 +2980,8 @@ ${link}`;
       __publicField(this, "resizeHandler");
     }
     preload() {
-      this.load.image("tabletop", "assets/backgrounds/tabletop.png");
-      this.load.image("board_wood", "assets/backgrounds/board_wood.png");
+      this.load.image("tabletop", "assets/backgrounds/tabletop.webp");
+      this.load.image("board_wood", "assets/backgrounds/board_wood.webp");
       this.load.image("bead_ivory", "assets/sprites/bead_ivory.png");
       this.load.image("bead_crimson", "assets/sprites/bead_crimson.png");
       this.load.audio("bgm_tabletop", "assets/audio/bgm_tabletop.mp3");
