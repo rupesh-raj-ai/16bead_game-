@@ -749,7 +749,7 @@ export class OnlineManager {
       if (changed) {
         this.emitGroupTables();
       }
-    }, 2200);
+    }, 5000);
   }
 
   private pruneStaleTables(): boolean {
@@ -927,7 +927,7 @@ export class OnlineManager {
       }
     };
     announce();
-    this.hostAnnounceId = window.setInterval(announce, 1200);
+    this.hostAnnounceId = window.setInterval(announce, 3000);
   }
 
   private startHeartbeat(): void {
@@ -937,12 +937,12 @@ export class OnlineManager {
     }
     this.heartbeatIntervalId = window.setInterval(() => {
       if (this.status !== 'connected' || !this.roomCode || this.isBotFallback) return;
-      if (Date.now() - this.lastPongAt > 15000) {
+      if (Date.now() - this.lastPongAt > 30000) {
         this.handleDisconnect();
         return;
       }
       this.post({ type: 'ping', from: this.peerId, roomCode: this.roomCode });
-    }, 3500);
+    }, 10000);
   }
 
   private handleDisconnect(): void {
