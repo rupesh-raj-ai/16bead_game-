@@ -1566,7 +1566,7 @@
         if (changed) {
           this.emitGroupTables();
         }
-      }, 2200);
+      }, 5e3);
     }
     pruneStaleTables() {
       const cutoff = Date.now() - 6500;
@@ -1730,7 +1730,7 @@
         }
       };
       announce();
-      this.hostAnnounceId = window.setInterval(announce, 1200);
+      this.hostAnnounceId = window.setInterval(announce, 3e3);
     }
     startHeartbeat() {
       this.lastPongAt = Date.now();
@@ -1739,12 +1739,12 @@
       }
       this.heartbeatIntervalId = window.setInterval(() => {
         if (this.status !== "connected" || !this.roomCode || this.isBotFallback) return;
-        if (Date.now() - this.lastPongAt > 15e3) {
+        if (Date.now() - this.lastPongAt > 3e4) {
           this.handleDisconnect();
           return;
         }
         this.post({ type: "ping", from: this.peerId, roomCode: this.roomCode });
-      }, 3500);
+      }, 1e4);
     }
     handleDisconnect() {
       if (this.status !== "connected") return;
