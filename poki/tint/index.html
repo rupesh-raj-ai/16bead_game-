@@ -196,7 +196,7 @@ function genLevel(L){return genLevelN(L,Math.min(3+Math.floor((L-1)/5),13),L<4?1
 // ---- state
 let L=1,tubes=[],hist=[],moves=0,extra=1,sel=-1,anim=null,won=false,hintPair=null,lastNc=3,mode='camp',dailySeed=0;
 const cv=$('#cv'),ctx=cv.getContext('2d');let W=0,H=0,D=1,layout=[];
-function resize(){D=devicePixelRatio||1;const r=cv.getBoundingClientRect();W=r.width;H=r.height;cv.width=W*D;cv.height=H*D;doLayout()}
+function resize(){D=devicePixelRatio||1;try{const wrap=cv.parentElement;let used=0;for(const el of wrap.children){if(el===cv)continue;const cs=getComputedStyle(el);if(cs.position==='absolute'||cs.position==='fixed'||cs.display==='none'||cs.visibility==='hidden')continue;used+=el.getBoundingClientRect().height}const avail=Math.max(140,wrap.clientHeight-used);cv.style.height=avail+'px'}catch(e){}const r=cv.getBoundingClientRect();W=r.width;H=r.height;cv.width=W*D;cv.height=H*D;doLayout()}
 addEventListener('resize',resize);
 function doLayout(){const n=tubes.length;if(!n){layout=[];return}
   // choose rows to fit
