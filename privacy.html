@@ -1,79 +1,131 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Privacy Policy - BeadX</title>
+<title>Privacy Policy - BeadX (Bead 16)</title>
+<meta name="description" content="Privacy policy for the BeadX (Bead 16) board game for Android and the web, including how advertising works.">
 <style>
-  :root { color-scheme: light dark; }
-  body { margin: 0; background: #1c110a; color: #f2e6d2; font: 16px/1.65 -apple-system, "Segoe UI", Roboto, Arial, sans-serif; }
-  main { max-width: 760px; margin: 0 auto; padding: 40px 22px 72px; }
-  h1 { font-size: 30px; margin: 0 0 6px; color: #f6d79b; }
-  h2 { font-size: 19px; margin: 34px 0 8px; color: #f6d79b; }
-  p, li { color: #e7d9c3; }
-  .meta { color: #b9a68c; font-size: 14px; margin-bottom: 28px; }
-  a { color: #f0c27b; }
-  ul { padding-left: 22px; }
-  .card { background: #26150b; border: 1px solid #3a2413; border-radius: 12px; padding: 18px 20px; margin-top: 26px; }
-  footer { margin-top: 44px; color: #9c8b74; font-size: 13px; }
+:root{--bg:#14100c;--card:#1e1812;--ink:#f3ece1;--dim:#c9bda9;--accent:#e0b062;--line:#3a2f24}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.65}
+main{max-width:760px;margin:0 auto;padding:32px 20px 72px}
+header{border-bottom:1px solid var(--line);padding-bottom:18px;margin-bottom:28px}
+h1{font-size:28px;margin:0 0 6px;letter-spacing:.2px}
+.sub{color:var(--dim);font-size:14px}
+h2{font-size:19px;margin:34px 0 10px;color:var(--accent)}
+h3{font-size:16px;margin:20px 0 6px}
+p,li{font-size:15.5px}
+ul{padding-left:22px}
+li{margin:6px 0}
+a{color:var(--accent)}
+.box{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin:18px 0}
+.note{color:var(--dim);font-size:14px}
+table{width:100%;border-collapse:collapse;margin:14px 0;font-size:15px}
+th,td{border-bottom:1px solid var(--line);padding:10px 8px;text-align:left;vertical-align:top}
+th{color:var(--accent);font-weight:600}
+footer{margin-top:44px;border-top:1px solid var(--line);padding-top:16px;color:var(--dim);font-size:13.5px}
+code{background:#2a221a;padding:1px 5px;border-radius:4px;font-size:14px}
 </style>
 </head>
 <body>
 <main>
+<header>
   <h1>Privacy Policy</h1>
-  <p class="meta">BeadX (Bead 16) &middot; last updated 20 December 2026</p>
+  <div class="sub">BeadX (Bead 16 / Hexapawn Clash) &middot; Android app <code>com.hexapawnclash.app</code> and the web version &middot; Effective 22 December 2026</div>
+</header>
 
-  <p>BeadX is a board game. This page explains what the app does with your information. It is short because the app collects and stores almost nothing.</p>
+<p>This policy explains what the game BeadX (also published as Bead 16 and Hexapawn Clash) does with information. It covers the Android app and the browser version. It is written to be read in a few minutes, and it describes what actually happens, including where the game collects nothing at all.</p>
 
-  <h2>What the app does not do</h2>
-  <ul>
-    <li>No account, sign-up, login, email address, or phone number is required or requested.</li>
-    <li>No advertising, no ad SDK, no analytics SDK, no crash-reporting SDK, no WebViews, and no social login.</li>
-    <li>No access to your contacts, photos, files, camera, microphone, or precise location.</li>
-    <li>No message history is stored on our servers.</li>
-    <li>No profile of you is built, and nothing is sold or shared with data brokers.</li>
-  </ul>
+<div class="box">
+  <strong>The short version.</strong> The game does not ask you to create an account and does not collect your name, email address, phone number, contacts, photos, files, camera, microphone or precise location. Your settings and match record stay on your own device. Online matches are relayed in real time and not stored. The game is free and supported by advertising, and the advertising partner (Google AdMob) may collect device identifiers and show personalised ads; that is the only part of the app that involves data leaving your device for a third party. You can turn off personalised ads in your Android settings.
+</div>
 
-  <h2>What is stored on your device</h2>
-  <p>The game keeps a small amount of data locally on your phone using Android SharedPreferences so it works the way you left it: your chosen nickname, AI difficulty, sound setting, preferred offline mode, and match record (wins, losses, draws). This stays on the device. Uninstalling the app or clearing app storage removes it.</p>
+<h2>1. Who this policy is from</h2>
+<p>BeadX is an independent game developed and published by Rupesh Raj. In this policy, "we", "us" and "our" mean the developer of the app, and "the app" means the Android application and the browser version of the game.</p>
 
-  <h2>Online play &amp; temporary match chat</h2>
-  <p>Offline modes (Pass &amp; Play and vs Computer) never connect to the internet. Only when you choose <em>Online Match</em> does the app open an encrypted TLS WebSocket (WSS) connection to our relay server at <strong>hexapawn-relay.onrender.com</strong>, which relays messages between the two players in a room.</p>
-  <p>During an online match the app transmits:</p>
-  <ul>
-    <li>the nickname you typed (or the default one suggested by the app, such as &ldquo;Player 42&rdquo;);</li>
-    <li>the room code you create or join;</li>
-    <li>your board moves and connection messages for that match;</li>
-    <li>optional live match chat messages (up to 120 characters) sent between the two players during an active game.</li>
-  </ul>
-  <p><strong>Zero chat storage:</strong> Match chat messages are relayed in real time with no server retention, are never written to any database or server log, and are deleted immediately from app memory when the match ends, on rematch, on disconnect, or when you leave the room. The connection closes when you exit online play.</p>
+<h2>2. Information the app itself does not collect</h2>
+<p>We do not run a user database, and there is no profile of you anywhere on our side. Specifically, the app does not ask for or collect:</p>
+<ul>
+  <li>your name, email address, phone number or postal address;</li>
+  <li>an account, sign-up, login or password;</li>
+  <li>your contacts, calendar, photos, files, camera, microphone or precise location;</li>
+  <li>your message history, call logs or installed apps;</li>
+  <li>any payment details. The app is free.</li>
+</ul>
+<p>We do not sell your information and we do not share it with data brokers.</p>
 
-  <h2>User safety &amp; moderation controls</h2>
-  <p>Because online matches include optional live chat between players, the chat panel provides:</p>
-  <ul>
-    <li>a <strong>Mute</strong> button to immediately silence your opponent&rsquo;s chat messages for the match;</li>
-    <li>a <strong>Report</strong> button that mutes the opponent and copies our support email so you can report abusive behavior.</li>
-  </ul>
-  <p>Group Tables clearly mark practice bot opponents with &ldquo;(Bot)&rdquo; so you always know whether you are playing a bot or a real player.</p>
+<h2>3. Information stored on your device</h2>
+<p>The game keeps a small amount of data locally on your device (Android app storage, or your browser's local storage on the web) so that it works the way you left it. This data never leaves your device through the app:</p>
+<ul>
+  <li>the nickname you choose to use in online matches;</li>
+  <li>your AI difficulty setting and sound setting;</li>
+  <li>your preferred game mode;</li>
+  <li>your match record: wins, losses and draws.</li>
+</ul>
+<p>Uninstalling the app, or clearing its storage in Android settings, deletes all of it. On the web, clearing site data does the same.</p>
 
-  <h2>Children &amp; age suitability</h2>
-  <p>We do not knowingly collect personal information from anyone, including children under 13. No accounts, photos, videos, or persistent chat histories are collected.</p>
+<h2>4. Online multiplayer</h2>
+<p>Offline modes (Pass &amp; Play and play against the computer) never connect to the internet. When you choose Online Match, the app opens an encrypted connection (WSS/TLS) to our relay server at <code>hexapawn-relay.onrender.com</code>, which passes messages between the two players in a room.</p>
+<p>During an online match the app sends only what the match needs: the nickname you typed (or a default such as "Player 42"), the room code, your board moves, connection messages, and any optional in-match chat message you type (up to 120 characters).</p>
+<p><strong>Nothing from an online match is stored.</strong> Messages are relayed in real time and are not written to a database or to a chat log. They are dropped from memory when the match ends, when you rematch, when you disconnect or when you leave the room. The connection closes when you exit online play.</p>
+<p>Like any internet service, the relay server processes the technical data needed to carry a connection, such as the IP address and connection metadata, for as long as the connection lasts. It is not used to identify you and it is not combined with anything else.</p>
 
-  <h2>Permissions</h2>
-  <p>The app requests a single Android permission: <code>INTERNET</code>, used solely for online multiplayer.</p>
+<h2>5. Advertising</h2>
+<p>The app is free to play and is supported by advertising. Ads are served through <strong>Google AdMob</strong>, a service provided by Google. To serve and measure ads, Google and its advertising partners may collect and process:</p>
+<ul>
+  <li>your device's advertising identifier (the resettable Android Advertising ID) and other device identifiers;</li>
+  <li>your IP address, from which an approximate location (city or region level) can be inferred;</li>
+  <li>device information such as model, operating system version, language and screen size;</li>
+  <li>how you interact with an ad, for example that it was shown, viewed or clicked;</li>
+  <li>diagnostic and performance data about the ad request.</li>
+</ul>
+<p>This information is used to select and measure ads, to limit how often you see the same ad, and to detect fraud and abuse. Where you have consented, ads may be <strong>personalised</strong> based on your interests. Where you have not consented, you may still see ads, but they will be non-personalised.</p>
+<h3>Your choices about ads</h3>
+<ul>
+  <li>You can reset or delete your advertising ID, and turn off personalised ads, in Android: <em>Settings &rarr; Google &rarr; All services &rarr; Ads</em> (the path varies slightly by device).</li>
+  <li>In the European Economic Area, the United Kingdom and Switzerland, the app asks for your consent before personalised advertising, and you can change that choice at any time from the consent option shown in the app or through the same Android settings.</li>
+  <li>Google's own handling of this data is described in Google's Privacy Policy at <a href="https://policies.google.com/privacy" rel="noopener">policies.google.com/privacy</a>, and you can read how Google uses information from apps that use its services at <a href="https://policies.google.com/technologies/partner-sites" rel="noopener">policies.google.com/technologies/partner-sites</a>.</li>
+</ul>
+<p class="note">We do not run any other advertising network, and we do not show ads in a way that blocks play or asks you to disable an ad blocker.</p>
 
-  <h2>Data deletion</h2>
-  <p>There is no account to delete and no server-side profile or chat history to erase. Local settings are removed when you uninstall the app or clear its storage in Android settings. Online match data and temporary chat vanish when the match ends.</p>
+<h2>6. Analytics and crash reporting</h2>
+<p>The app does not include an analytics SDK and does not include a third-party crash-reporting SDK. We do not track how you play, and we do not build usage profiles. If a future version adds analytics or crash reporting, this policy will be updated before that version is published, and the date at the top of this page will change.</p>
 
-  <h2>Changes</h2>
-  <p>If a future version changes how data is handled, this page will be updated before that version is published, and the date at the top will change.</p>
+<h2>7. Children's privacy</h2>
+<p>The app is a board game suitable for a general audience, but it is not directed at children under 13 (or under 16 in the European Economic Area where that is the applicable age). We do not knowingly collect personal information from children. There are no accounts, no profiles and no persistent chat history, and the only third-party data processing in the app is advertising as described above.</p>
+<p>If you are a parent or guardian and believe a child has provided personal information through the app, contact us at the address in section 11 and we will act on it, including deleting anything that is within our control.</p>
 
-  <div class="card">
-    <h2 style="margin-top:0">Contact</h2>
-    <p>Questions, feedback, or player reports: <a href="mailto:rajrupesh824143@gmail.com">rajrupesh824143@gmail.com</a></p>
-  </div>
+<h2>8. How long information is kept</h2>
+<table>
+  <tr><th>What</th><th>Where it lives</th><th>How long</th></tr>
+  <tr><td>Nickname, settings, match record</td><td>Only on your device</td><td>Until you uninstall the app or clear its storage</td></tr>
+  <tr><td>Online match messages and chat</td><td>In transit through the relay only</td><td>Not stored; dropped when the match or connection ends</td></tr>
+  <tr><td>Advertising data</td><td>Google AdMob and its partners</td><td>According to Google's retention policies</td></tr>
+  <tr><td>Support emails you send us</td><td>Our email inbox</td><td>Up to 24 months, then deleted</td></tr>
+</table>
 
-  <footer>BeadX &middot; com.hexapawnclash.app</footer>
+<h2>9. Deleting your data and your rights</h2>
+<p>There is no account to delete and no server-side profile to erase. To remove everything the app keeps on your device, uninstall the app or clear its storage in Android settings (on the web, clear site data).</p>
+<p>If you want us to delete a support email you sent, or you want to ask what information (if any) we hold about you, email us at the address in section 11. We will respond within 30 days, and we will delete what we hold unless we are required to keep it by law. Because we do not operate user accounts, in most cases the honest answer will be that we hold nothing about you beyond the email you sent.</p>
+<p>Depending on where you live, you may have rights to access, correct, delete, restrict or object to the processing of your personal data, and to complain to your local data protection authority. You can exercise these rights by writing to us. For data held by Google for advertising, use the Google controls linked in section 5, or contact Google directly.</p>
+
+<h2>10. Security and international transfers</h2>
+<p>Online play uses an encrypted TLS connection. We do not operate a database of players, which removes most of the risk of a data breach affecting you. Advertising data is processed by Google on its own infrastructure, which may involve transferring data to countries outside your own, under the safeguards described in Google's privacy policy.</p>
+
+<h2>11. Contact</h2>
+<p>Questions about this policy, privacy requests, or reports about another player:</p>
+<p><strong>Email: <a href="mailto:content824243@gmail.com">content824243@gmail.com</a></strong><br>
+Developer: Rupesh Raj<br>
+App: BeadX (Bead 16 / Hexapawn Clash), <code>com.hexapawnclash.app</code></p>
+<p>We aim to reply within 7 days.</p>
+
+<h2>12. Changes to this policy</h2>
+<p>If the app starts doing something different with information, this page will be updated before that version is published, and the effective date at the top will change. The current version is always the one at this address.</p>
+
+<footer>
+  BeadX (Bead 16 / Hexapawn Clash) &middot; com.hexapawnclash.app &middot; Privacy policy effective 22 December 2026.
+</footer>
 </main>
 </body>
 </html>
