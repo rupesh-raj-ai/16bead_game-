@@ -492,7 +492,7 @@ void showPrivacyPolicyDialog(BuildContext context) {
           '1. Local Data Only: Game statistics, preferences, and your optional display nickname are stored locally on your device.\n\n'
           '2. Online Room Multiplayer: When you create or join an online match, only your room code, chosen nickname, game moves, and temporary match chat messages are transmitted in real time over encrypted TLS WebSockets (WSS). Chat messages are never stored on our server and are deleted from memory immediately when the match ends.\n\n'
           '3. No Ads or Tracking: This app contains zero third-party advertising SDKs, zero analytics trackers, zero WebViews, and zero location/contact/camera permissions.\n\n'
-          '4. Safety Controls: You can mute or report an opponent at any time during chat. Practice bots in Group Tables are clearly labeled "(Bot)". Contact: rajrupesh824143@gmail.com.',
+          '4. Safety Controls: You can mute or report an opponent at any time during chat. Practice bots in Group Tables are clearly labeled "(Bot)". Contact: content824243@gmail.com.',
           style: TextStyle(
             fontFamily: AppFonts.ui,
             color: Color(0xFFE7D0A7),

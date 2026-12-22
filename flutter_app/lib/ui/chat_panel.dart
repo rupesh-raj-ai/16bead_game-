@@ -237,7 +237,7 @@ class _InGameChatOverlayState extends State<InGameChatOverlay> {
           ),
         ),
         content: Text(
-          "Mute ${widget.opponentName}'s chat for this match? Because match chat is never stored on our servers, you can also email a report to rajrupesh824143@gmail.com (we will copy the address for you).",
+          "Mute ${widget.opponentName}'s chat for this match? Because match chat is never stored on our servers, you can also email a report to content824243@gmail.com (we will copy the address for you).",
           style: const TextStyle(
             fontFamily: AppFonts.ui,
             color: AppColors.cream,
@@ -259,7 +259,7 @@ class _InGameChatOverlayState extends State<InGameChatOverlay> {
           TextButton(
             onPressed: () async {
               await Clipboard.setData(
-                const ClipboardData(text: 'rajrupesh824143@gmail.com'),
+                const ClipboardData(text: 'content824243@gmail.com'),
               );
               if (!widget.opponentMuted) {
                 widget.onToggleMuteOpponent();
@@ -269,7 +269,7 @@ class _InGameChatOverlayState extends State<InGameChatOverlay> {
                 ScaffoldMessenger.of(ctx).showSnackBar(
                   const SnackBar(
                     content: Text(
-                      'Opponent muted. Support email copied: rajrupesh824143@gmail.com',
+                      'Opponent muted. Support email copied: content824243@gmail.com',
                     ),
                     duration: Duration(seconds: 3),
                   ),
