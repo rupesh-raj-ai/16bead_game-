@@ -41,8 +41,9 @@ jobs:
           APK=build/app/outputs/flutter-apk/app-release.apk
           ls -l "$APK"
           AAPT=$(ls "$ANDROID_HOME"/build-tools/*/aapt2 2>/dev/null | sort -V | tail -1)
-          echo "aapt2: $AAPT"
-          "$AAPT" dump badging "$APK" | head -8
+          echo "aapt2: $AAPT" | tee verification.txt
+          "$AAPT" dump badging "$APK" | head -12 | tee -a verification.txt
+          cat build/app/outputs/apk/release/output-metadata.json | tee -a verification.txt
 
       - name: Build release AAB
         working-directory: flutter_app
@@ -52,13 +53,16 @@ jobs:
         working-directory: flutter_app
         run: |
           set -e
-          cat build/app/outputs/bundle/release/output-metadata.json
           ls -l build/app/outputs/bundle/release/
-          unzip -l build/app/outputs/bundle/release/app-release.aab | head -20
+          unzip -l build/app/outputs/bundle/release/app-release.aab | head -20 | tee -a verification.txt
+          unzip -l build/app/outputs/bundle/release/app-release.aab | grep -c "" | tee -a verification.txt
+          cp verification.txt "$GITHUB_WORKSPACE/verification.txt"
 
-      - name: Upload AAB
+      - name: Upload AAB and verification
         uses: actions/upload-artifact@v4
         with:
           name: beadx-release-aab
-          path: flutter_app/build/app/outputs/bundle/release/app-release.aab
+          path: |
+            flutter_app/build/app/outputs/bundle/release/app-release.aab
+            verification.txt
           if-no-files-found: error
