@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Privacy Policy - Hexapawn Clash</title>
+<title>Privacy Policy - BeadX</title>
 <style>
   :root { color-scheme: light dark; }
   body { margin: 0; background: #1c110a; color: #f2e6d2; font: 16px/1.65 -apple-system, "Segoe UI", Roboto, Arial, sans-serif; }
@@ -21,50 +21,59 @@
 <body>
 <main>
   <h1>Privacy Policy</h1>
-  <p class="meta">Hexapawn Clash (Bead 16) &middot; last updated 19 December 2026</p>
+  <p class="meta">BeadX (Bead 16) &middot; last updated 20 December 2026</p>
 
-  <p>Hexapawn Clash is a board game. This page explains what the app does with your information. It is short because the app collects almost nothing.</p>
+  <p>BeadX is a board game. This page explains what the app does with your information. It is short because the app collects and stores almost nothing.</p>
 
   <h2>What the app does not do</h2>
   <ul>
-    <li>No account, sign-up, login, email address or phone number is required or requested.</li>
-    <li>No advertising, no ad SDK, no analytics SDK, no crash-reporting SDK, no social login.</li>
+    <li>No account, sign-up, login, email address, or phone number is required or requested.</li>
+    <li>No advertising, no ad SDK, no analytics SDK, no crash-reporting SDK, no WebViews, and no social login.</li>
     <li>No access to your contacts, photos, files, camera, microphone, or precise location.</li>
-    <li>No chat, comments, or any other way to send text to another player.</li>
-    <li>No profile of you is built and nothing is sold or shared with data brokers.</li>
+    <li>No message history is stored on our servers.</li>
+    <li>No profile of you is built, and nothing is sold or shared with data brokers.</li>
   </ul>
 
   <h2>What is stored on your device</h2>
-  <p>The game keeps a small amount of data locally on your phone so it works the way you left it: your chosen nickname, difficulty, sound setting, match record, and turn-order preference. This stays on the device. Uninstalling the app removes it.</p>
+  <p>The game keeps a small amount of data locally on your phone using Android SharedPreferences so it works the way you left it: your chosen nickname, AI difficulty, sound setting, preferred offline mode, and match record (wins, losses, draws). This stays on the device. Uninstalling the app or clearing app storage removes it.</p>
 
-  <h2>Online play</h2>
-  <p>Offline modes (Pass &amp; Play and vs Computer) never connect to the internet. Only when you choose <em>Online Match</em> does the app open a connection to our own game server at <strong>hexapawn-relay.onrender.com</strong>, which relays the moves between the two players in a room.</p>
-  <p>During an online match the app sends to that server:</p>
+  <h2>Online play &amp; temporary match chat</h2>
+  <p>Offline modes (Pass &amp; Play and vs Computer) never connect to the internet. Only when you choose <em>Online Match</em> does the app open an encrypted TLS WebSocket (WSS) connection to our relay server at <strong>hexapawn-relay.onrender.com</strong>, which relays messages between the two players in a room.</p>
+  <p>During an online match the app transmits:</p>
   <ul>
-    <li>the nickname you typed (or the default one the app suggests, such as &ldquo;Player 42&rdquo;);</li>
+    <li>the nickname you typed (or the default one suggested by the app, such as &ldquo;Player 42&rdquo;);</li>
     <li>the room code you create or join;</li>
-    <li>your moves and connection messages for that match.</li>
+    <li>your board moves and connection messages for that match;</li>
+    <li>optional live match chat messages (up to 120 characters) sent between the two players during an active game.</li>
   </ul>
-  <p>This information is held in the server&rsquo;s memory only while the match is running and is dropped when the room closes or the server restarts. It is not written to a database, not logged for profiling, and not used for advertising. The connection is closed when you leave online play. If you never open Online Match, no connection is made at all.</p>
+  <p><strong>Zero chat storage:</strong> Match chat messages are relayed in real time with no server retention, are never written to any database or server log, and are deleted immediately from app memory when the match ends, on rematch, on disconnect, or when you leave the room. The connection closes when you exit online play.</p>
 
-  <h2>Children</h2>
-  <p>The game is suitable for all ages and does not knowingly collect personal information from anyone, including children under 13. There is no chat and no way for players to exchange free text, so no user-generated content is shared.</p>
+  <h2>User safety &amp; moderation controls</h2>
+  <p>Because online matches include optional live chat between players, the chat panel provides:</p>
+  <ul>
+    <li>a <strong>Mute</strong> button to immediately silence your opponent&rsquo;s chat messages for the match;</li>
+    <li>a <strong>Report</strong> button that mutes the opponent and copies our support email so you can report abusive behavior.</li>
+  </ul>
+  <p>Group Tables clearly mark practice bot opponents with &ldquo;(Bot)&rdquo; so you always know whether you are playing a bot or a real player.</p>
+
+  <h2>Children &amp; age suitability</h2>
+  <p>We do not knowingly collect personal information from anyone, including children under 13. No accounts, photos, videos, or persistent chat histories are collected.</p>
 
   <h2>Permissions</h2>
-  <p>The app asks for a single Android permission: internet access, used only for online matches.</p>
+  <p>The app requests a single Android permission: <code>INTERNET</code>, used solely for online multiplayer.</p>
 
   <h2>Data deletion</h2>
-  <p>There is no account to delete and no server-side profile to erase. Local settings are removed when you uninstall the app or clear its storage in Android settings. Online match data disappears when the room ends.</p>
+  <p>There is no account to delete and no server-side profile or chat history to erase. Local settings are removed when you uninstall the app or clear its storage in Android settings. Online match data and temporary chat vanish when the match ends.</p>
 
   <h2>Changes</h2>
-  <p>If a future version starts using data in a different way, this page will be updated before that version is published, and the date at the top will change.</p>
+  <p>If a future version changes how data is handled, this page will be updated before that version is published, and the date at the top will change.</p>
 
   <div class="card">
     <h2 style="margin-top:0">Contact</h2>
-    <p>Questions about this policy or the app: <a href="mailto:rajrupesh824143@gmail.com">rajrupesh824143@gmail.com</a></p>
+    <p>Questions, feedback, or player reports: <a href="mailto:rajrupesh824143@gmail.com">rajrupesh824143@gmail.com</a></p>
   </div>
 
-  <footer>Hexapawn Clash &middot; com.hexapawnclash.app</footer>
+  <footer>BeadX &middot; com.hexapawnclash.app</footer>
 </main>
 </body>
 </html>
