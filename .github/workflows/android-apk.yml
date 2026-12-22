@@ -29,22 +29,47 @@ jobs:
           channel: stable
           cache: true
 
-      - name: Build debug APK
+      - name: Build debug APKs (split per ABI)
         working-directory: flutter_app
         run: |
           flutter --version
           flutter pub get
-          flutter build apk --debug
+          flutter build apk --debug --split-per-abi
+          ls -l build/app/outputs/flutter-apk/
 
-      - name: Inspect the APK
-        working-directory: flutter_app
+      - name: Publish to the game site
         run: |
-          APK=build/app/outputs/flutter-apk/app-debug.apk
-          ls -l "$APK"
-          AAPT=$(ls "$ANDROID_HOME"/build-tools/*/aapt | tail -1)
-          "$AAPT" dump badging "$APK" | head -6
-          echo "relay endpoints inside the bundle:"
-          unzip -p "$APK" assets/flutter_assets/assets/web/dist/bundle.js | grep -o "wss://[a-z0-9.-]*" | sort -u
+          set -e
+          APK=flutter_app/build/app/outputs/flutter-apk/app-arm64-v8a-debug.apk
+          SIZE=$(stat -c%s "$APK")
+          echo "arm64 apk bytes: $SIZE"
+          if [ "$SIZE" -gt 104857600 ]; then
+            echo "arm64 APK is over GitHub's 100MB file limit; leaving the site copy alone and keeping the release asset only."
+            exit 0
+          fi
+          VERSION=$(sed -n 's/^version: *//p' flutter_app/pubspec.yaml | head -1)
+          mkdir -p download
+          cp "$APK" download/app-arm64.apk
+          VERSION="$VERSION" SIZE="$SIZE" python3 - <<'PY'
+          import json, os, datetime
+          raw = os.environ.get("VERSION", "1.0.0+1")
+          name, _, code = raw.partition("+")
+          data = {
+              "version": name,
+              "versionCode": int(code or 1),
+              "bytes": int(os.environ.get("SIZE", "0")),
+              "built": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+              "commit": os.environ.get("GITHUB_SHA", "")[:7],
+              "file": "app-arm64.apk",
+          }
+          open("download/version.json", "w").write(json.dumps(data, indent=2) + "\n")
+          print(data)
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f download/app-arm64.apk download/version.json
+          git commit -m "Publish arm64 APK ${GITHUB_RUN_NUMBER}" || echo "nothing to commit"
+          git push
 
       - name: Publish as a release asset
         uses: softprops/action-gh-release@v2
@@ -52,6 +77,8 @@ jobs:
           tag_name: apk-latest
           name: Latest debug APK
           body: Debug build for testing on a phone. Not a Play Store build.
-          files: flutter_app/build/app/outputs/flutter-apk/app-debug.apk
+          files: |
+            flutter_app/build/app/outputs/flutter-apk/app-arm64-v8a-debug.apk
+            flutter_app/build/app/outputs/flutter-apk/app-armeabi-v7a-debug.apk
           overwrite_files: true
           prerelease: true
