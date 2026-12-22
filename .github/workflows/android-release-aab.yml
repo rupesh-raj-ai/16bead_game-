@@ -10,6 +10,11 @@ on:
 jobs:
   bundle:
     runs-on: ubuntu-latest
+    env:
+      KEYSTORE_PATH: ${{ runner.temp }}/beadx-upload.jks
+      KEY_ALIAS: beadx-upload
+      VERSION_NAME: '1.0.4'
+      VERSION_CODE: '1'
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -26,43 +31,76 @@ jobs:
           channel: stable
           cache: true
 
+      - name: Decode upload keystore
+        run: |
+          set -e
+          echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 -d > "$KEYSTORE_PATH"
+          ls -l "$KEYSTORE_PATH"
+          keytool -list -keystore "$KEYSTORE_PATH" -storepass "${{ secrets.KEYSTORE_PASSWORD }}" -alias "$KEY_ALIAS" | tail -3
+
+      - name: Write release signing config
+        working-directory: flutter_app/android
+        run: |
+          set -e
+          cat > key.properties <<EOF
+          storePassword=${{ secrets.KEYSTORE_PASSWORD }}
+          keyPassword=${{ secrets.KEY_PASSWORD }}
+          keyAlias=$KEY_ALIAS
+          storeFile=$KEYSTORE_PATH
+          EOF
+          echo "key.properties written for alias $KEY_ALIAS"
+
       - name: Dependencies
         working-directory: flutter_app
         run: flutter pub get
 
-      - name: Build release APK (for label and manifest verification)
+      - name: Build release APK
         working-directory: flutter_app
-        run: flutter build apk --release --build-name 1.0.4 --build-number 1
+        run: flutter build apk --release --build-name "$VERSION_NAME" --build-number "$VERSION_CODE"
 
-      - name: Verify package, version and launcher label
+      - name: Verify APK package, version, label and signer
         working-directory: flutter_app
         run: |
           set -e
           APK=build/app/outputs/flutter-apk/app-release.apk
-          ls -l "$APK"
           AAPT=$(ls "$ANDROID_HOME"/build-tools/*/aapt2 2>/dev/null | sort -V | tail -1)
-          echo "aapt2: $AAPT" | tee verification.txt
-          "$AAPT" dump badging "$APK" | head -12 | tee -a verification.txt
-          cat build/app/outputs/apk/release/output-metadata.json | tee -a verification.txt
+          APKSIGNER=$(ls "$ANDROID_HOME"/build-tools/*/apksigner 2>/dev/null | sort -V | tail -1)
+          {
+            echo "### APK verification"
+            echo '```'
+            "$AAPT" dump badging "$APK" | head -8
+            "$APKSIGNER" verify --print-certs "$APK" | head -8
+            echo '```'
+          } | tee -a "$GITHUB_STEP_SUMMARY"
 
       - name: Build release AAB
         working-directory: flutter_app
-        run: flutter build appbundle --release --build-name 1.0.4 --build-number 1
+        run: flutter build appbundle --release --build-name "$VERSION_NAME" --build-number "$VERSION_CODE"
 
-      - name: Show bundle metadata
+      - name: Verify AAB signing certificate and size
         working-directory: flutter_app
         run: |
           set -e
-          ls -l build/app/outputs/bundle/release/
-          unzip -l build/app/outputs/bundle/release/app-release.aab | head -20 | tee -a verification.txt
-          unzip -l build/app/outputs/bundle/release/app-release.aab | grep -c "" | tee -a verification.txt
-          cp verification.txt "$GITHUB_WORKSPACE/verification.txt"
+          AAB=build/app/outputs/bundle/release/app-release.aab
+          ls -l "$AAB"
+          echo "bytes: $(stat -c%s "$AAB")"
+          {
+            echo "### AAB verification"
+            echo '```'
+            stat -c 'size_bytes: %s' "$AAB"
+            keytool -printcert -jarfile "$AAB" | head -12
+            unzip -l "$AAB" | head -12
+            echo '```'
+          } | tee -a "$GITHUB_STEP_SUMMARY"
 
-      - name: Upload AAB and verification
+      - name: Remove signing material
+        if: always()
+        run: |
+          rm -f flutter_app/android/key.properties "$KEYSTORE_PATH" || true
+
+      - name: Upload AAB
         uses: actions/upload-artifact@v4
         with:
           name: beadx-release-aab
-          path: |
-            flutter_app/build/app/outputs/bundle/release/app-release.aab
-            verification.txt
+          path: flutter_app/build/app/outputs/bundle/release/app-release.aab
           if-no-files-found: error
